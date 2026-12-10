@@ -17,6 +17,7 @@ import {
 import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
 import { PERSONAL_INFO } from "@/data/portfolio";
 import { MagneticWrapper } from "./MagneticButton";
+import { ResumePreviewModal } from "./ResumePreviewModal";
 
 const FLOATING_TECH = [
   { label: "Python", Icon: Terminal, position: "-top-3 -left-4 sm:-left-7", delay: 0 },
@@ -33,6 +34,7 @@ export function Hero() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayed, setDisplayed] = useState<string>(roles[0]);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [resumePreviewOpen, setResumePreviewOpen] = useState(false);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -135,6 +137,14 @@ export function Hero() {
                 Download Resume
               </a>
             </MagneticWrapper>
+
+            <button
+              type="button"
+              onClick={() => setResumePreviewOpen(true)}
+              className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-3 text-xs font-semibold"
+            >
+              Preview CV
+            </button>
 
             <div className="flex items-center gap-2.5 pl-1">
               <MagneticWrapper strength={0.3}>
@@ -288,6 +298,10 @@ export function Hero() {
           <ArrowDown className="h-4 w-4" />
         </motion.span>
       </motion.a>
+      <ResumePreviewModal
+        open={resumePreviewOpen}
+        onClose={() => setResumePreviewOpen(false)}
+      />
     </section>
   );
 }

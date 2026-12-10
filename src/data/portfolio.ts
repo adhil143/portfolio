@@ -237,11 +237,11 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: "Autonomous Natural Language to SQL Engine",
     category: "Generative AI & RAG",
     description:
-      "An intelligent database assistant that converts natural language questions into SQL queries using LangChain LCEL and ChromaDB-powered retrieval. Includes query validation and a self-healing execution loop.",
+      "An intelligent database assistant that converts natural language questions into SQL queries using LangChain LCEL and ChromaDB-powered retrieval, cutting LLM token consumption by 40% with under 1.2s query latency and a self-healing execution loop.",
     problem:
-      "Non-technical stakeholders and analysts frequently depend on engineers to write complex multi-table SQL queries, while naive Text-to-SQL prompts struggle with large schemas, hallucinations, and unsafe write operations.",
+      "Non-technical stakeholders and analysts frequently depend on engineers to write complex multi-table SQL queries, while naive Text-to-SQL prompts struggle with large schemas, high token overhead, and unsafe write operations.",
     solution:
-      "Engineered an NL-to-SQL pipeline using LangChain LCEL and ChromaDB semantic schema retrieval so only relevant table context reaches the LLM, paired with safety validation blocking destructive queries and an execution-validation loop.",
+      "Engineered a full-stack NL-to-SQL pipeline using LangChain LCEL and ChromaDB RAG for context-aware schema retrieval—cutting LLM token usage by 40% and latency under 1.2 seconds—paired with dynamic chart visualization and a self-healing SQL execution loop.",
     contribution:
       "Implemented the semantic schema retrieval workflow with ChromaDB, LangChain LCEL query synthesis, destructive-SQL safety guards, and the interactive query-to-results frontend experience.",
     technologies: ["Python", "LangChain", "ChromaDB", "RAG", "SQL", "AI"],
@@ -303,11 +303,11 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: "IoT + Machine Learning-Based Disaster Prediction System",
     category: "Machine Learning & IoT",
     description:
-      "A predictive monitoring system combining sensor inputs, ESP32, and machine learning to identify potential flood and landslide conditions.",
+      "A predictive monitoring system combining 5,000+ IoT sensor samples, ESP32, and a Random Forest multi-class classifier achieving over 90% accuracy for real-time flood and landslide prediction (presented at ICDIES-2026).",
     problem:
       "Sudden rainfall, soil saturation, and water-level surges in vulnerable regions require continuous local telemetry paired with automated risk classification to give communities early warning.",
     solution:
-      "Combined ESP32 microcontroller sensor acquisition with a Python and Flask backend running a Random Forest classifier to evaluate environmental telemetry and surface real-time flood and landslide risk alerts.",
+      "Combined ESP32 microcontroller sensor acquisition with a Python and Flask backend running a Random Forest multi-class classifier trained on 5,000+ IoT sensor samples (>90% accuracy), co-authored and presented at the 7th International Conference on Digital Intelligence and Engineered Systems (ICDIES-2026).",
     contribution:
       "Designed the telemetry ingestion pipeline between ESP32 sensor nodes and the Flask server, trained the Random Forest predictive model, and built the monitoring alert interface.",
     technologies: [
@@ -400,20 +400,19 @@ export const EXPERIENCES: ExperienceItem[] = [
     role: "Software Development Intern",
     company: "Pentagon Space",
     period: "January 2026 – November 2026",
-    status: "Internship",
+    status: "Internship · Bengaluru",
     summary:
-      "Hands-on software engineering internship focused on building full-stack applications, strengthening backend logic, and applying structured software development practices.",
+      "Completed 250+ hours of structured training in Python full-stack architecture, REST API design, and relational database modeling, applying concepts directly to production-style AI and web applications.",
     responsibilities: [
-      "Developed and maintained application modules across backend services, relational databases, and responsive user interfaces.",
-      "Designed RESTful API workflows and clean data schemas while practicing debugging, testing, and Git-based collaboration.",
-      "Translated feature requirements into modular, maintainable components with attention to code readability and reliability.",
+      "Completed 250+ hours of structured training in Python full-stack architecture, REST API design, and relational database modeling.",
+      "Engineered and deployed AskDB and NextHire AI end-to-end, integrating FastAPI backends with PostgreSQL databases and third-party LLM APIs.",
+      "Debugged and optimized database schemas and SQL queries across both projects, reducing query failures and improving response reliability through iterative SDLC testing.",
     ],
-    technologies: ["Python", "Java", "SQL", "REST APIs", "React", "Git"],
+    technologies: ["Python", "FastAPI", "React", "PostgreSQL", "REST APIs", "LLMs"],
     outcomes: [
-      "Strengthened end-to-end full-stack engineering discipline from data modeling to frontend integration.",
-      "Improved problem decomposition, API testing with Postman, and production-oriented coding habits.",
+      "Delivered 2 functional, demo-ready full-stack AI applications end-to-end from schema modeling to frontend analytics.",
+      "Strengthened query debugging, schema optimization, and SDLC testing practices.",
     ],
-    certificateNote: "Editable slot: add verified certificate ID or completion letter link when available.",
   },
   {
     id: "flyrank-ai",
