@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -20,12 +21,12 @@ import { MagneticWrapper } from "./MagneticButton";
 import { ResumePreviewModal } from "./ResumePreviewModal";
 
 const FLOATING_TECH = [
-  { label: "Python", Icon: Terminal, position: "-top-3 -left-4 sm:-left-7", delay: 0 },
-  { label: "RAG / LLMs", Icon: Sparkles, position: "top-10 -right-4 sm:-right-8", delay: 0.4 },
-  { label: "ML Systems", Icon: BrainCircuit, position: "bottom-20 -left-5 sm:-left-8", delay: 0.8 },
-  { label: "SQL & Vector", Icon: Database, position: "-bottom-3 right-6", delay: 1.1 },
-  { label: "Next.js", Icon: Code2, position: "-top-5 right-10", delay: 0.6 },
-  { label: "Edge / IoT", Icon: Cpu, position: "bottom-12 -right-4 sm:-right-7", delay: 1.4 },
+  { label: "Python", Icon: Terminal, position: "top-2 left-2 sm:-top-3 sm:-left-6", delay: 0 },
+  { label: "RAG / LLMs", Icon: Sparkles, position: "top-12 right-2 sm:top-10 sm:-right-8", delay: 0.4 },
+  { label: "ML Systems", Icon: BrainCircuit, position: "bottom-24 left-2 sm:bottom-20 sm:-left-8", delay: 0.8 },
+  { label: "SQL & Vector", Icon: Database, position: "-bottom-3 right-4 sm:right-6", delay: 1.1 },
+  { label: "Next.js", Icon: Code2, position: "-top-4 right-8 sm:-top-5 sm:right-10", delay: 0.6 },
+  { label: "Edge / IoT", Icon: Cpu, position: "bottom-14 right-2 sm:bottom-12 sm:-right-7", delay: 1.4 },
 ];
 
 export function Hero() {
@@ -61,10 +62,6 @@ export function Hero() {
   }, [displayed, isDeleting, prefersReducedMotion, roleIndex, roles]);
 
   const shownRole = prefersReducedMotion ? roles[0] : displayed;
-
-  const handleResumeDownload = () => {
-    window.open(PERSONAL_INFO.contact.resumePath, "_blank", "noopener,noreferrer");
-  };
 
   return (
     <section
@@ -117,20 +114,19 @@ export function Hero() {
           {/* CTAs & Socials */}
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <MagneticWrapper>
-              <a
-                href="#projects"
+              <Link
+                href="/work"
                 className="btn-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold shadow-[0_12px_32px_-12px_rgba(218,241,222,0.35)]"
               >
                 Explore My Work
                 <ArrowUpRight className="h-4 w-4" />
-              </a>
+              </Link>
             </MagneticWrapper>
 
             <MagneticWrapper>
               <a
                 href={PERSONAL_INFO.contact.resumePath}
                 download="Adhil_Resume.pdf"
-                onClick={handleResumeDownload}
                 className="btn-secondary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
               >
                 <Download className="h-4 w-4" />
@@ -138,10 +134,18 @@ export function Hero() {
               </a>
             </MagneticWrapper>
 
+            <a
+              href="#ask-adhil"
+              className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-3 text-xs font-semibold"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
+              Ask Adhil
+            </a>
+
             <button
               type="button"
               onClick={() => setResumePreviewOpen(true)}
-              className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-3 text-xs font-semibold"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               Preview CV
             </button>

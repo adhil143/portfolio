@@ -181,16 +181,32 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </div>
             </div>
 
+            {/* Verified Outcomes (when available) */}
+            {project.results && project.results.length > 0 && (
+              <div className="mt-6 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/40 p-4">
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-mint)]">
+                  Verified Outcomes
+                </h4>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text-primary)]">
+                  {project.results.map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Stack & Actions */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-5">
               <div className="flex flex-wrap gap-2">
                 {project.technologies.map((tech) => (
-                  <span
+                  <Link
                     key={tech}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)]"
+                    href={`/work?tech=${encodeURIComponent(tech)}`}
+                    onClick={onClose}
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                   >
                     {tech}
-                  </span>
+                  </Link>
                 ))}
               </div>
 

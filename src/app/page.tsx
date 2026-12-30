@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
 import { Projects } from "@/components/Projects";
+import { AskAdhil } from "@/components/AskAdhil";
 import { Experience } from "@/components/Experience";
 import { Education } from "@/components/Education";
 import { Research } from "@/components/Research";
@@ -24,6 +25,7 @@ export default function HomePage() {
         <About />
         <Skills />
         <Projects />
+        <AskAdhil />
         <Experience />
         <Education />
         <Research />

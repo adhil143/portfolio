@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Award, Briefcase, CheckCircle2, Sparkles } from "lucide-react";
-import { EXPERIENCES } from "@/data/portfolio";
+import { ArrowUpRight, Briefcase, CheckCircle2, Sparkles } from "lucide-react";
+import { EXPERIENCES, PROJECTS } from "@/data/portfolio";
 import { SectionHeading } from "./SectionHeading";
 
 export function Experience() {
@@ -110,10 +111,25 @@ export function Experience() {
                   </div>
                 </div>
 
-                {exp.certificateNote && (
-                  <div className="mt-6 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-deepest)]/45 px-4 py-2.5 text-xs text-[var(--text-muted)]">
-                    <Award className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" />
-                    <span>{exp.certificateNote}</span>
+                {exp.relatedProjectSlugs && exp.relatedProjectSlugs.length > 0 && (
+                  <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-5">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                      Built Here:
+                    </span>
+                    {exp.relatedProjectSlugs.map((slug) => {
+                      const project = PROJECTS.find((p) => p.slug === slug);
+                      if (!project) return null;
+                      return (
+                        <Link
+                          key={slug}
+                          href={`/projects/${slug}`}
+                          className="btn-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium"
+                        >
+                          {project.title}
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>

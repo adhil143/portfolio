@@ -1,35 +1,58 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Eye, Lock } from "lucide-react";
-import { GitHubIcon } from "./BrandIcons";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Search, SlidersHorizontal, X } from "lucide-react";
 import {
+  PROJECT_CATEGORIES,
   PROJECTS,
   type ProjectCategory,
   type ProjectItem,
 } from "@/data/portfolio";
 import { SectionHeading } from "./SectionHeading";
-import { ProjectVisual } from "./ProjectVisual";
+import { ProjectCard } from "./ProjectCard";
 import { ProjectModal } from "./ProjectModal";
-
-const CATEGORIES: ProjectCategory[] = [
-  "All",
-  "Generative AI & RAG",
-  "Machine Learning & IoT",
-  "Full-Stack & Systems",
-  "Blockchain & Security",
-];
 
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTech, setSelectedTech] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
-  const filtered =
-    activeCategory === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === activeCategory);
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const isFiltering =
+      activeCategory !== "All" || Boolean(selectedTech) || q.length > 0;
+
+    return PROJECTS.filter((project) => {
+      if (!isFiltering && !project.featured) return false;
+      const matchesCategory =
+        activeCategory === "All" ||
+        project.categories.includes(activeCategory);
+      const matchesTech =
+        !selectedTech ||
+        project.technologies.some(
+          (tech) => tech.toLowerCase() === selectedTech.toLowerCase()
+        );
+      const matchesQuery =
+        !q ||
+        project.title.toLowerCase().includes(q) ||
+        project.subtitle.toLowerCase().includes(q) ||
+        project.description.toLowerCase().includes(q) ||
+        project.technologies.some((t) => t.toLowerCase().includes(q));
+      return matchesCategory && matchesTech && matchesQuery;
+    });
+  }, [activeCategory, searchQuery, selectedTech]);
+
+  const hasActiveFilters =
+    activeCategory !== "All" || searchQuery.trim().length > 0 || Boolean(selectedTech);
+
+  const clearFilters = () => {
+    setActiveCategory("All");
+    setSearchQuery("");
+    setSelectedTech(null);
+  };
 
   return (
     <section
@@ -37,139 +60,144 @@ export function Projects() {
       className="relative border-t border-[var(--border-subtle)] bg-[var(--bg-primary)]/45 py-24 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Featured Projects"
-          title="Intelligent systems built end-to-end"
-          description="Production-minded applications across RAG, autonomous NL-to-SQL, explainable clinical ML, IoT hazard monitoring, and zero-knowledge voting."
-        />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Featured Projects"
+            title="Intelligent systems built end-to-end"
+            description="Production-minded applications across RAG, autonomous NL-to-SQL, AI career coaching, explainable clinical ML, IoT hazard prediction, and zero-knowledge voting."
+          />
 
-        {/* Category Filter */}
-        <div className="mb-10 flex flex-wrap gap-2">
-          {CATEGORIES.map((category) => {
-            const active = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setActiveCategory(category)}
-                className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition-all sm:text-sm ${
-                  active
-                    ? "border-[var(--accent-sage)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
-                    : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
+          <Link
+            href="/work"
+            className="btn-secondary mb-12 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
+            Explore Full Work Archive
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {/* Search + Category Filter Bar */}
+        <div className="mb-8 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full max-w-sm">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search projects or technologies..."
+                aria-label="Search featured projects"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-9 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sage)] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+              {selectedTech && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedTech(null)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-sage)] bg-[var(--bg-elevated)]/70 px-3 py-1 font-mono text-[11px] text-[var(--text-primary)]"
+                >
+                  Tech: {selectedTech}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                {hasActiveFilters
+                  ? `Matching ${filtered.length} of ${PROJECTS.length}`
+                  : `Featured ${filtered.length} of ${PROJECTS.length}`}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="font-mono text-[11px] text-[var(--accent-sage)] underline-offset-4 hover:underline"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap gap-2"
+          >
+            {PROJECT_CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(category)}
+                  className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition-all sm:text-sm ${
+                    active
+                      ? "border-[var(--accent-sage)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Project Cards Grid */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project, idx) => (
-            <motion.article
-              key={project.slug}
-              layout
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
-              whileHover={{ y: -4 }}
-              className="emerald-card group flex flex-col justify-between rounded-3xl p-5"
+        {filtered.length > 0 ? (
+          <motion.div
+            layout
+            className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout">
+              {filtered.map((project, idx) => (
+                <ProjectCard
+                  key={project.slug}
+                  project={project}
+                  index={idx}
+                  priority={idx < 3}
+                  activeTech={selectedTech}
+                  onSelectTech={(tech) =>
+                    setSelectedTech((prev) =>
+                      prev?.toLowerCase() === tech.toLowerCase() ? null : tech
+                    )
+                  }
+                  onQuickView={setSelectedProject}
+                />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          <div className="emerald-card rounded-3xl p-10 text-center">
+            <p className="text-base font-semibold text-[var(--text-primary)]">
+              No projects match those filters.
+            </p>
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              Try a different keyword or clear the active category/technology filter.
+            </p>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="btn-primary mt-5 rounded-xl px-5 py-2.5 text-xs font-semibold"
             >
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(project)}
-                  aria-label={`Inspect ${project.title} details`}
-                  className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sage)] rounded-2xl"
-                >
-                  <ProjectVisual project={project} priority={idx < 3} />
-                </button>
-
-                <div className="mt-5 flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-deepest)]/55 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    {project.category}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="transition-colors hover:text-[var(--text-secondary)]"
-                  >
-                    {project.title}
-                  </Link>
-                </h3>
-                <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
-                  {project.subtitle}
-                </p>
-
-                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {project.description}
-                </p>
-
-                {/* Tech Tags */}
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {project.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-deepest)]/50 px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Card Actions */}
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
-                <div className="flex items-center gap-2">
-                  {project.githubUrl ? (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
-                    >
-                      <GitHubIcon className="h-3.5 w-3.5" />
-                      GitHub
-                    </a>
-                  ) : (
-                    <span
-                      title="Repository not published publicly"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-deepest)]/40 px-3 py-1.5 font-mono text-[11px] text-[var(--text-muted)]"
-                    >
-                      <Lock className="h-3 w-3" />
-                      Private Repo
-                    </span>
-                  )}
-
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium"
-                    >
-                      Live Demo
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(project)}
-                  className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  Details
-                </button>
-              </div>
-            </motion.article>
-          ))}
-        </div>
+              Reset Filters
+            </button>
+          </div>
+        )}
       </div>
 
       <ProjectModal

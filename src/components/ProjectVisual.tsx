@@ -28,6 +28,7 @@ export function ProjectVisual({
           alt={primaryShot.alt}
           fill
           priority={priority}
+          loading={priority ? undefined : "lazy"}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 380px"
           className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
         />

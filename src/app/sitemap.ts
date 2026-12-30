@@ -1,22 +1,24 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS } from "@/data/portfolio";
+import { PROJECTS, SITE_URL } from "@/data/portfolio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://adhil.dev";
-
   const projectUrls: MetadataRoute.Sitemap = PROJECTS.map((project) => ({
-    url: `${baseUrl}/projects/${project.slug}`,
+    url: `${SITE_URL}/projects/${project.slug}`,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
   return [
     {
-      url: baseUrl,
+      url: SITE_URL,
       changeFrequency: "weekly",
       priority: 1,
+    },
+    {
+      url: `${SITE_URL}/work`,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     ...projectUrls,
   ];
 }
-

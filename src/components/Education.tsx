@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  Award,
   BookOpen,
   Calendar,
   Download,
@@ -18,7 +19,7 @@ import { MagneticWrapper } from "./MagneticButton";
 import { ResumePreviewModal } from "./ResumePreviewModal";
 
 export function Education() {
-  const { education, contact } = PERSONAL_INFO;
+  const { education, higherSecondary, achievements, contact } = PERSONAL_INFO;
   const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
@@ -100,17 +101,39 @@ export function Education() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    Higher Secondary Education (Grade 12)
+                    {higherSecondary.qualification}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Catholicate Higher Secondary School, Kerala
+                    {higherSecondary.institution}
                   </p>
                 </div>
                 <div className="text-right font-mono text-xs">
-                  <p className="font-semibold text-[var(--text-primary)]">94.00%</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">2020 – 2022</p>
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    {higherSecondary.score}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {higherSecondary.period}
+                  </p>
                 </div>
               </div>
+            </div>
+
+            {/* Verified Achievements */}
+            <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent-sage)]">
+                <Award className="h-3.5 w-3.5" />
+                Achievements &amp; Highlights
+              </p>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {achievements.map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-deepest)]/40 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
 

@@ -2,27 +2,41 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Menu, Moon, Sun, X } from "lucide-react";
+import { Download, Menu, Moon, Sparkles, Sun, X } from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolio";
 import { useTheme } from "./ThemeProvider";
 import { MagneticWrapper } from "./MagneticButton";
 
-const NAV_ITEMS = [
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "research", label: "Research" },
-  { id: "github", label: "GitHub" },
-  { id: "contact", label: "Contact" },
+interface NavItem {
+  id: string;
+  label: string;
+  href: string;
+  isRoute?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: "hero", label: "Home", href: "/#hero" },
+  { id: "about", label: "About", href: "/#about" },
+  { id: "work", label: "Work", href: "/work", isRoute: true },
+  { id: "skills", label: "Skills", href: "/#skills" },
+  { id: "experience", label: "Experience", href: "/#experience" },
+  { id: "research", label: "Research", href: "/#research" },
+  { id: "contact", label: "Contact", href: "/#contact" },
 ];
 
 export function Navbar() {
+  const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
-  const [activeId, setActiveId] = useState<string>("hero");
+  const [sectionId, setSectionId] = useState<string>("hero");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isWorkRoute =
+    pathname === "/work" || pathname.startsWith("/projects/");
+
+  const activeId = isWorkRoute ? "work" : sectionId;
 
   useEffect(() => {
     const onScroll = () => {
@@ -34,7 +48,18 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const ids = ["hero", ...NAV_ITEMS.map((item) => item.id)];
+    if (pathname !== "/") return;
+
+    const ids = [
+      "hero",
+      "about",
+      "skills",
+      "projects",
+      "ask-adhil",
+      "experience",
+      "research",
+      "contact",
+    ];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -47,27 +72,24 @@ export function Navbar() {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
+          const hit = visible[0].target.id;
+          setSectionId(hit === "projects" ? "work" : hit);
         }
       },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.25, 0.5] }
+      { rootMargin: "-32% 0px -48% 0px", threshold: [0.1, 0.25, 0.5] }
     );
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
-
-  const handleResumeAction = () => {
-    window.open(PERSONAL_INFO.contact.resumePath, "_blank", "noopener,noreferrer");
-  };
+  }, [pathname]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6">
       <nav
         aria-label="Primary navigation"
         className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-300 ${
-          scrolled
-            ? "glass-surface shadow-[0_14px_40px_-15px_rgba(5,31,32,0.8)]"
+          scrolled || isWorkRoute
+            ? "glass-surface shadow-[0_14px_40px_-15px_rgba(5,31,32,0.55)]"
             : "border border-transparent bg-transparent"
         }`}
       >
@@ -84,13 +106,14 @@ export function Navbar() {
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-0.5 lg:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
-              <a
+              <Link
                 key={item.id}
-                href={`/#${item.id}`}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`relative rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
                   isActive
                     ? "text-[var(--text-primary)]"
@@ -105,12 +128,20 @@ export function Navbar() {
                   />
                 )}
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/#ask-adhil"
+            className="hidden items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-card-hover)] xl:inline-flex"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
+            Ask AI
+          </Link>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -125,7 +156,6 @@ export function Navbar() {
             <a
               href={PERSONAL_INFO.contact.resumePath}
               download="Adhil_Resume.pdf"
-              onClick={handleResumeAction}
               className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
             >
               <Download className="h-3.5 w-3.5" />
@@ -157,10 +187,11 @@ export function Navbar() {
           >
             <div className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
-                <a
+                <Link
                   key={item.id}
-                  href={`/#${item.id}`}
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={activeId === item.id ? "page" : undefined}
                   className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     activeId === item.id
                       ? "bg-[var(--surface-card-hover)] text-[var(--text-primary)]"
@@ -168,15 +199,20 @@ export function Navbar() {
                   }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
+              <Link
+                href="/#ask-adhil"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
+              >
+                <Sparkles className="h-4 w-4 text-[var(--accent-sage)]" />
+                Ask Adhil AI
+              </Link>
               <a
                 href={PERSONAL_INFO.contact.resumePath}
                 download="Adhil_Resume.pdf"
-                onClick={() => {
-                  handleResumeAction();
-                  setMobileOpen(false);
-                }}
+                onClick={() => setMobileOpen(false)}
                 className="btn-primary mt-2 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
               >
                 <Download className="h-4 w-4" />
@@ -189,4 +225,3 @@ export function Navbar() {
     </header>
   );
 }
-

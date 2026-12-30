@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, FileText, FlaskConical, ShieldCheck } from "lucide-react";
+import { ArrowRight, Cpu, FileText, FlaskConical, ShieldCheck } from "lucide-react";
 import { RESEARCH_PAPERS } from "@/data/portfolio";
 import { SectionHeading } from "./SectionHeading";
 
@@ -17,24 +17,34 @@ export function Research() {
           description="Explorations combining explainable machine learning, cryptographic privacy, and verifiable decentralized architectures."
         />
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-3">
           {RESEARCH_PAPERS.map((paper, idx) => {
-            const Icon = idx === 0 ? FlaskConical : ShieldCheck;
+            const Icon =
+              paper.id.includes("icdies")
+                ? Cpu
+                : paper.id.includes("cvd")
+                  ? FlaskConical
+                  : ShieldCheck;
             return (
               <motion.article
                 key={paper.id}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="emerald-card flex flex-col justify-between rounded-3xl p-6 sm:p-8"
+                className="emerald-card flex flex-col justify-between rounded-3xl p-6"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-deepest)]/60 px-3 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
                       <Icon className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
                       {paper.domain}
                     </span>
+                    {paper.venue && (
+                      <span className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/70 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                        {paper.venue}
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="mt-4 text-xl font-semibold leading-snug text-[var(--text-primary)]">
