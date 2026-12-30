@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { TerminalProvider } from "@/components/TerminalProvider";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://adhil-portfolio-nu.vercel.app";
@@ -74,7 +75,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col selection:bg-[#8EB69B] selection:text-[#051F20]">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <TerminalProvider>{children}</TerminalProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

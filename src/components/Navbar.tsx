@@ -4,9 +4,18 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, Menu, Moon, Sparkles, Sun, X } from "lucide-react";
+import {
+  Briefcase,
+  Download,
+  Menu,
+  Moon,
+  Sun,
+  TerminalSquare,
+  X,
+} from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolio";
 import { useTheme } from "./ThemeProvider";
+import { useTerminal } from "./TerminalProvider";
 import { MagneticWrapper } from "./MagneticButton";
 
 interface NavItem {
@@ -20,6 +29,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: "hero", label: "Home", href: "/#hero" },
   { id: "about", label: "About", href: "/#about" },
   { id: "work", label: "Work", href: "/work", isRoute: true },
+  { id: "architecture", label: "Architecture", href: "/architecture", isRoute: true },
+  { id: "lab", label: "Lab", href: "/lab", isRoute: true },
   { id: "skills", label: "Skills", href: "/#skills" },
   { id: "experience", label: "Experience", href: "/#experience" },
   { id: "research", label: "Research", href: "/#research" },
@@ -29,14 +40,23 @@ const NAV_ITEMS: NavItem[] = [
 export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const { toggleTerminal } = useTerminal();
   const [sectionId, setSectionId] = useState<string>("hero");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isArchitectureRoute = pathname === "/architecture";
+  const isLabRoute = pathname === "/lab";
   const isWorkRoute =
     pathname === "/work" || pathname.startsWith("/projects/");
 
-  const activeId = isWorkRoute ? "work" : sectionId;
+  const activeId = isArchitectureRoute
+    ? "architecture"
+    : isLabRoute
+      ? "lab"
+      : isWorkRoute
+        ? "work"
+        : sectionId;
 
   useEffect(() => {
     const onScroll = () => {
@@ -87,8 +107,8 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6">
       <nav
         aria-label="Primary navigation"
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-300 ${
-          scrolled || isWorkRoute
+        className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-300 ${
+          scrolled || isWorkRoute || isArchitectureRoute || isLabRoute
             ? "glass-surface shadow-[0_14px_40px_-15px_rgba(5,31,32,0.55)]"
             : "border border-transparent bg-transparent"
         }`}
@@ -114,7 +134,7 @@ export function Navbar() {
                 key={item.id}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative rounded-xl px-2 py-1.5 text-xs font-medium transition-colors xl:px-2.5 ${
                   isActive
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -135,12 +155,23 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/#ask-adhil"
-            className="hidden items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-card-hover)] xl:inline-flex"
+            href="/recruiter"
+            className="hidden items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/65 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)] sm:inline-flex"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
-            Ask AI
+            <Briefcase className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
+            <span className="hidden xl:inline">Recruiter Mode</span>
+            <span className="xl:hidden">Recruiter</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleTerminal}
+            aria-label="Toggle Terminal Mode (Ctrl + `)"
+            title="Terminal Mode (Ctrl + `)"
+            className="hidden h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-card-hover)] sm:flex"
+          >
+            <TerminalSquare className="h-4 w-4" />
+          </button>
 
           <button
             type="button"
@@ -201,13 +232,24 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <Link
-                href="/#ask-adhil"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  toggleTerminal();
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
-                <Sparkles className="h-4 w-4 text-[var(--accent-sage)]" />
-                Ask Adhil AI
+                <TerminalSquare className="h-4 w-4 text-[var(--accent-sage)]" />
+                Terminal Mode
+              </button>
+              <Link
+                href="/recruiter"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/55 px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+              >
+                <Briefcase className="h-4 w-4 text-[var(--accent-sage)]" />
+                Recruiter Mode
               </Link>
               <a
                 href={PERSONAL_INFO.contact.resumePath}

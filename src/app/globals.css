@@ -176,3 +176,34 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Scoped Emerald Forest styling for React Flow (/architecture) */
+.architecture-flow.react-flow {
+  --xy-background-color-default: #051F20;
+  --xy-edge-stroke-default: rgba(142, 182, 155, 0.45);
+  --xy-edge-stroke-selected-default: #DAF1DE;
+  --xy-edge-label-background-color-default: #0B2B26;
+  --xy-edge-label-color-default: #DAF1DE;
+  --xy-controls-button-background-color-default: #0B2B26;
+  --xy-controls-button-background-color-hover-default: #163832;
+  --xy-controls-button-color-default: #DAF1DE;
+  --xy-controls-button-border-color-default: rgba(142, 182, 155, 0.25);
+  --xy-attribution-background-color-default: rgba(5, 31, 32, 0.72);
+}
+
+.architecture-flow .react-flow__attribution {
+  color: rgba(142, 182, 155, 0.6);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+}
+
+.architecture-flow .react-flow__attribution a {
+  color: #8EB69B;
+}
+
+.architecture-flow .react-flow__controls {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(142, 182, 155, 0.24);
+  box-shadow: 0 12px 30px -12px rgba(5, 31, 32, 0.85);
+}
