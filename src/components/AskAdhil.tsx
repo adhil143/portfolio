@@ -44,6 +44,221 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+const INLINE_TOKEN_REGEX =
+  /(\[[^\]]+\]\((?:https?:\/\/|\/)[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|\/projects\/[a-z0-9-]+|\/work(?:\?[^\s.,);]+)?)/gi;
+
+function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[] {
+  const parts = text.split(INLINE_TOKEN_REGEX);
+  return parts.map((part, idx) => {
+    const key = `${keyPrefix}-${idx}`;
+    if (!part) return null;
+
+    // Markdown link: [label](url)
+    const linkMatch = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/i);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      if (href.startsWith("/")) {
+        return (
+          <Link
+            key={key}
+            href={href}
+            className="font-medium text-[var(--accent-sage)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
+          >
+            {label}
+          </Link>
+        );
+      }
+      return (
+        <a
+          key={key}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[var(--accent-sage)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
+        >
+          {label}
+        </a>
+      );
+    }
+
+    // Bold: **text**
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={key} className="font-semibold text-[var(--text-primary)]">
+          {renderInlineMarkdown(part.slice(2, -2), `${key}-b`)}
+        </strong>
+      );
+    }
+
+    // Inline code: `text`
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={key}
+          className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--text-primary)]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+
+    // Italic: *text*
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={key} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+
+    // Bare internal portfolio routes: /projects/slug or /work
+    if (/^\/(?:projects\/[a-z0-9-]+|work(?:\?[^\s.,);]+)?)$/i.test(part)) {
+      return (
+        <Link
+          key={key}
+          href={part}
+          className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-sage)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+        >
+          {part}
+        </Link>
+      );
+    }
+
+    // Clean any stray unmatched ** markers during mid-stream tokens
+    return part.replace(/\*\*/g, "");
+  });
+}
+
+function FormattedAssistantMessage({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    // Headings (#, ##, ###)
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+    if (headingMatch) {
+      blocks.push(
+        <h4
+          key={`h-${i}`}
+          className="pt-1 text-sm font-semibold text-[var(--text-primary)]"
+        >
+          {renderInlineMarkdown(headingMatch[1], `hi-${i}`)}
+        </h4>
+      );
+      i += 1;
+      continue;
+    }
+
+    // Unordered list items (*, -, •) preserving indentation level
+    if (/^\s*[-*•]\s+/.test(rawLine)) {
+      const items: { indent: number; text: string; lineIdx: number }[] = [];
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+        const match = lines[i].match(/^(\s*)[-*•]\s+(.*)$/);
+        if (match) {
+          items.push({
+            indent: match[1].length >= 2 ? 1 : 0,
+            text: match[2].trim(),
+            lineIdx: i,
+          });
+        }
+        i += 1;
+      }
+
+      blocks.push(
+        <ul key={`ul-${items[0].lineIdx}`} className="space-y-1.5">
+          {items.map((item) => (
+            <li
+              key={`li-${item.lineIdx}`}
+              className={`flex items-start gap-2 leading-relaxed ${
+                item.indent > 0 ? "pl-4 text-[13px]" : ""
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-2 shrink-0 rounded-full ${
+                  item.indent > 0
+                    ? "h-1 w-1 border border-[var(--accent-sage)]"
+                    : "h-1.5 w-1.5 bg-[var(--accent-sage)]"
+                }`}
+              />
+              <span className="min-w-0 flex-1">
+                {renderInlineMarkdown(item.text, `li-in-${item.lineIdx}`)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // Ordered list items (1. ...)
+    if (/^\s*\d+\.\s+/.test(rawLine)) {
+      const items: { num: string; text: string; lineIdx: number }[] = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        const match = lines[i].match(/^\s*(\d+)\.\s+(.*)$/);
+        if (match) {
+          items.push({
+            num: match[1],
+            text: match[2].trim(),
+            lineIdx: i,
+          });
+        }
+        i += 1;
+      }
+
+      blocks.push(
+        <ol key={`ol-${items[0].lineIdx}`} className="space-y-1.5">
+          {items.map((item) => (
+            <li
+              key={`oli-${item.lineIdx}`}
+              className="flex items-start gap-2 leading-relaxed"
+            >
+              <span className="mt-0.5 shrink-0 font-mono text-xs font-semibold text-[var(--accent-sage)]">
+                {item.num}.
+              </span>
+              <span className="min-w-0 flex-1">
+                {renderInlineMarkdown(item.text, `oli-in-${item.lineIdx}`)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
+    // Paragraph (gather consecutive plain lines)
+    const paraLines: string[] = [];
+    const startIdx = i;
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !/^\s*[-*•]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !/^#{1,4}\s+/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i += 1;
+    }
+
+    blocks.push(
+      <p key={`p-${startIdx}`} className="leading-relaxed">
+        {renderInlineMarkdown(paraLines.join(" "), `pi-${startIdx}`)}
+      </p>
+    );
+  }
+
+  return <div className="space-y-2.5">{blocks}</div>;
+}
+
 export function AskAdhil() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     INITIAL_ASSISTANT_MESSAGE,
@@ -314,9 +529,13 @@ export function AskAdhil() {
                             <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--accent-sage)] [animation-delay:-0.1s]" />
                             <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--accent-sage)]" />
                           </div>
-                        ) : (
+                        ) : isUser ? (
                           <div className="whitespace-pre-wrap break-words">
                             {msg.content}
+                          </div>
+                        ) : (
+                          <div className="break-words">
+                            <FormattedAssistantMessage content={msg.content} />
                           </div>
                         )}
 

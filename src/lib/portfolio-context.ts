@@ -56,6 +56,7 @@ export function buildPortfolioSystemPrompt(): string {
     `- Never fabricate projects, employers, dates, percentages, metrics, awards, or URLs.`,
     `- If asked something not covered in the verified data (e.g., private details, salary, unverified dates), state clearly that you don't have that information in Adhil's portfolio and suggest contacting Adhil directly at ${PERSONAL_INFO.contact.email}.`,
     `- Keep replies crisp, structured, and scannable (short paragraphs or bullet points, usually under 180 words unless the user asks for depth).`,
+    `- Use clean Markdown formatting sparingly: "- " for bullets, "**Title**" for key labels, and plain relative routes like /projects/askdb or /work.`,
     `- When referencing a project, include its exact name and optionally note its case study route (e.g. /projects/askdb).`,
     `- Do not pretend to be a human; speak helpfully in third person about Adhil ("Adhil built...", "His experience includes...").`,
     ``,
